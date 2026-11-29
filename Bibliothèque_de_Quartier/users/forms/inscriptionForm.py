@@ -20,5 +20,8 @@ class InscriptionForm(forms.ModelForm):
             'email': {
                 'unique': "Cet email est déjà utilisé.",
             },
+            'numero_adherent': {
+                'unique': "Ce numéro d'adhérant est déjà utilisé.",
+            },
         }
 

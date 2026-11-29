@@ -13,35 +13,33 @@ from Bibliothèque_de_Quartier.resources import get_resource_for_model
 donnees = {
     "emprunteur": {
         "modele": "users.emprunteur",
-        "fichier": "donnees/utilisateurs.csv",
+        "fichier": f"{settings.BASE_DIR}/donnees/utilisateurs.csv",
     },
     "genre": {
         "modele": "catalogue.genre",
-        "fichier": "donnees/categories.csv",
+        "fichier": f"{settings.BASE_DIR}/donnees/categories.csv",
     },
     "livre": {
         "modele": "catalogue.livre",
-        "fichier": "donnees/objets.csv",
+        "fichier": f"{settings.BASE_DIR}/donnees/objets.csv",
     },
     "reservation": {
         "modele": "reservation.reservation",
-        "fichier": "donnees/actions.csv",
+        "fichier": f"{settings.BASE_DIR}/donnees/actions.csv",
     },
 }
 
 class Command(BaseCommand):
     help = "Importe le contenu d'un fichier csv dans la table indiqué"
 
-    # def add_arguments(self, parser):
-    #     """Déclare les arguments de la commande.
-
-    #     Args:
-    #         parser: Parser argparse fourni par Django.
-    #     """
-    #     parser.add_argument("modele", help="Modèle cible (exemple: Genre)")
-    #     parser.add_argument("fichier", type=Path, help="Chemin du fichier CSV.")
-
     def handle(self, *args, **options):
+        # Sans mot de passe par défaut, les comptes seraient créés inutilisables
+        default_password = getattr(settings, "DEFAULT_PASSWORD", None)
+        if not default_password:
+            raise CommandError(
+                "DEFAULT_PASSWORD est absent ou vide dans le fichier .env : "
+                "aucun compte de démonstration ne pourrait se connecter."
+            )
 
         for item in donnees:
             modele = donnees[item]['modele']
@@ -50,9 +48,7 @@ class Command(BaseCommand):
             try:
                 modele = apps.get_model(modele)
             except (LookupError, ValueError) as exc:
-                raise CommandError(f"Modèle introuvable : {options['modele']}") from exc
-
-            erreurs = []
+                raise CommandError(f"Modèle introuvable : {modele}") from exc
 
             # On s'assure que l'insertion ne sera pas incomplète
             with transaction.atomic():
@@ -60,7 +56,6 @@ class Command(BaseCommand):
 
                 # On récupère la bonne ressource
                 resource = get_resource_for_model(modele)
-                print(resource)
 
                 # On charge le CSV
                 dataset = tablib.Dataset()
@@ -70,12 +65,11 @@ class Command(BaseCommand):
                 # Import du fichier (avec levée d'erreur)
                 resultat = resource.import_data(dataset,dry_run=False,raise_errors=True)
                 
-                # === C'EST ICI QUE VOUS AJOUTEZ LE HASH ===
+                # === Mise en place du HASH sur le password ===
                 if "password" in [f.name for f in modele._meta.get_fields()]:
                     hashed = make_password(settings.DEFAULT_PASSWORD)
                     modele.objects.filter(password="").update(
-                        password=hashed,
-                        must_change_password=True
+                        password=hashed
                     )
 
                 self.stdout.write(self.style.SUCCESS(f"-> {resultat.total_rows} lignes importées."))

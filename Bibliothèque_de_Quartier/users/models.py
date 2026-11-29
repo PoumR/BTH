@@ -24,7 +24,6 @@ class CustomUserManager(BaseUserManager):
     
 #Creation Modele Emprunteur
 class Emprunteur(AbstractUser):
-    must_change_password = models.BooleanField(default=False)
     class Roles(models.TextChoices):
         GESTIONNAIRE = "gestionnaire", "Gestionnaire"
         ADHERENT = "adhérent", "Adhérent"
