@@ -1,72 +1,106 @@
+
 {% extends "base.html" %}
 
-{% block user_content %}
-{% if user.is_authenticated %}
-    <h3>Hi {{ user.nom }} {{ user.prenom }}!</h3>
-    <form action="{% url 'logout' %}" method="post">
-        {% csrf_token %}
-        <button type="submit">Log Out</button>
-    </form>
-{% else %}
-    <p>You are not logged in</p>
-    <a href="{% url 'login' %}">Log In</a>
-{% endif %}
+{% block title %}
+    Gestion des réservations
 {% endblock %}
 
-
 {% block content %}
-{% if user.is_authenticated and user.role == "gestionnaire" %}
 
+<section class="page-heading">
+    <p class="eyebrow">Espace gestionnaire</p>
     <h1>Gestion des réservations</h1>
+    <p>
+        Traitez les demandes et faites évoluer leurs statuts.
+    </p>
+</section>
 
-    {% if messages %}
-      <ul class="messages">
-        {% for message in messages %}
-          <li class="{{ message.tags }}">{{ message }}</li>
-        {% endfor %}
-      </ul>
-    {% endif %}
-
-    {% if reservations %}
+<div class="table-wrap">
     <table>
-      <thead>
-        <tr>
-          <th>Livre</th>
-          <th>Emprunteur</th>
-          <th>Date</th>
-          <th>État actuel</th>
-          <th>Changer l'état</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for reservation in reservations %}
-        <tr>
-          <td>{{ reservation.livre.titre }}</td>
-          <td>{{ reservation.emprunteur }}</td>
-          <td>{{ reservation.date_creation|date:"d/m/Y" }}</td>
-          <td>{{ reservation.get_etat_display }}</td>
-          <td>
-            <form method="post" action="{% url 'reservation:changer_etat' reservation.id %}">
-              {% csrf_token %}
-              <select name="etat">
-                {% for valeur, libelle in reservation.Etat.choices %}
-                  <option value="{{ valeur }}" {% if valeur == reservation.etat %}selected{% endif %}>
-                    {{ libelle }}
-                  </option>
-                {% endfor %}
-              </select>
-              <button type="submit">Valider</button>
-            </form>
-          </td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-    {% else %}
-      <p>Aucune réservation pour le moment.</p>
-    {% endif %}
+        <thead>
+            <tr>
+                <th>Livre</th>
+                <th>Adhérent</th>
+                <th>Date</th>
+                <th>État</th>
+                <th>Actions disponibles</th>
+            </tr>
+        </thead>
 
-{% elif user.is_authenticated %}
-    <p>Accès réservé aux gestionnaires.</p>
-{% endif %}
+        <tbody>
+            {% for reservation in reservations %}
+                <tr>
+                    <td>
+                        {{ reservation.livre.titre }}
+                    </td>
+
+                    <td>
+                        {{ reservation.emprunteur.prenom }}
+                        {{ reservation.emprunteur.nom }}
+                    </td>
+
+                    <td>
+                        {{ reservation.date_creation|date:"d/m/Y" }}
+                    </td>
+
+                    <td>
+                        <span class="status-pill">
+                            {{ reservation.get_etat_display }}
+                        </span>
+                    </td>
+
+                    <td>
+                        {% if reservation.actions_gestionnaire %}
+
+                            {% for value, label in reservation.actions_gestionnaire %}
+                                <form
+                                    method="post"
+                                    class="inline-form"
+                                    action="{% url 'reservation:changer_etat' reservation.pk %}"
+                                >
+                                    {% csrf_token %}
+
+                                    <!-- Chaque bouton indique clairement
+                                         le changement d'état effectué. -->
+                                    <button
+                                        type="submit"
+                                        name="etat"
+                                        value="{{ value }}"
+                                    >
+                                        {% if value == "prete" %}
+                                            Marquer comme prête
+
+                                        {% elif value == "empruntee" %}
+                                            Marquer comme empruntée
+
+                                        {% elif value == "rendue" %}
+                                            Marquer comme rendue
+
+                                        {% elif value == "annulee" %}
+                                            Annuler la réservation
+
+                                        {% else %}
+                                            Passer à : {{ label }}
+                                        {% endif %}
+                                    </button>
+                                </form>
+                            {% endfor %}
+
+                        {% else %}
+                            <span>Aucune action disponible</span>
+                        {% endif %}
+                    </td>
+                </tr>
+
+            {% empty %}
+                <tr>
+                    <td colspan="5">
+                        Aucune réservation.
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
 {% endblock %}
