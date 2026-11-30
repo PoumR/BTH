@@ -15,7 +15,7 @@ class AccueilView(ListView):
 class ListeLivresView(ListView):
     model = Livre
     template_name = "catalogue/liste_livres.html"
-    paginate_by = 24
+    paginate_by = 12
 
     def get_queryset(self):
         queryset = Livre.objects.select_related("genre").order_by("titre")

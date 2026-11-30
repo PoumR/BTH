@@ -26,13 +26,43 @@ class Reservation(models.Model):
     date_creation = models.DateField(auto_now_add=True)
     date_modification = models.DateField(auto_now=True)
 
+    
     @property
     def actions_gestionnaire(self):
-        return [(etat, self.Etat(etat).label) for etat in self.TRANSITIONS_GESTIONNAIRE.get(self.etat, ())]
+        """
+        Retourne les changements d'état accessibles au gestionnaire.
+
+        Les actions disponibles dépendent de l'état actuel
+        de la réservation et sont utilisées dans le template HTML.
+        """
+        return [
+            (etat, self.Etat(etat).label)
+            for etat in self.TRANSITIONS_GESTIONNAIRE.get(self.etat, ())
+        ]
 
     def changer_etat(self, nouvel_etat, gestionnaire=False):
-        transitions = self.TRANSITIONS_GESTIONNAIRE if gestionnaire else self.TRANSITIONS_ADHERENT
+        """
+        Modifie l'état d'une réservation si la transition est autorisée.
+
+        Args:
+            nouvel_etat (str): État demandé.
+            gestionnaire (bool): True si l'action est réalisée
+                par un gestionnaire, False pour un adhérent.
+
+        Raises:
+            ValueError: Si le changement d'état est interdit.
+        """
+        transitions = (
+            self.TRANSITIONS_GESTIONNAIRE
+            if gestionnaire
+            else self.TRANSITIONS_ADHERENT
+        )
+
         if nouvel_etat not in transitions.get(self.etat, ()):
             raise ValueError("Transition non autorisée")
+
         self.etat = nouvel_etat
+
+        # Enregistre l'état et actualise la date de modification.
         self.save(update_fields=["etat", "date_modification"])
+

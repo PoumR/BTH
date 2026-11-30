@@ -50,9 +50,15 @@ class Emprunteur(AbstractUser):
         choices=Roles.choices
     )
 
+# Le numéro d'adhérent est facultatif.
+# S'il est renseigné, il doit être unique.
+# NULL permet à plusieurs adhérents de ne pas avoir de numéro.
     numero_adherent = models.CharField(
+        "Numéro d'adhérent",
         max_length=8,
-        unique=True
+        unique=True,
+        blank=True,
+        null=True,
     )
 
 

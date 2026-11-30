@@ -9,10 +9,31 @@ from .models import Reservation
 
 
 def est_gestionnaire(user):
-    return user.is_authenticated and (user.is_staff or user.is_superuser or user.role == "gestionnaire")
+    """
+    Vérifie si l'utilisateur peut gérer les réservations.
+
+    Seuls les gestionnaires de la bibliothèque et les
+    superadministrateurs possèdent cette autorisation.
+    """
+    return (
+        user.is_authenticated
+        and (
+            user.is_superuser
+            or user.role == "gestionnaire"
+        )
+    )
 
 class GestionnaireRequisMixin(LoginRequiredMixin, UserPassesTestMixin):
+    """
+    Protège les vues réservées aux gestionnaires.
+
+    - Utilisateur anonyme : redirection vers la connexion (302).
+    - Utilisateur connecté sans autorisation : accès refusé (403).
+    - Gestionnaire ou superadministrateur : accès autorisé.
+    """
+
     def test_func(self):
+        """Vérifie les permissions de l'utilisateur connecté."""
         return est_gestionnaire(self.request.user)
 
 class ListeReservationsView(LoginRequiredMixin, ListView):
