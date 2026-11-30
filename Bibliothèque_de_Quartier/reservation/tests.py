@@ -1,7 +1,7 @@
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
-from app.models import Genre, Livre
+from catalogue.models import Genre, Livre
 from .models import Reservation
 from django.test import TestCase, override_settings
 from users.models import Emprunteur

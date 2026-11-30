@@ -21,7 +21,7 @@ class Reservation(models.Model):
     }
 
     emprunteur = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="reservations")
-    livre = models.ForeignKey("app.Livre", on_delete=models.PROTECT, related_name="reservations")
+    livre = models.ForeignKey("catalogue.Livre", on_delete=models.PROTECT, related_name="reservations")
     etat = models.CharField(max_length=20, choices=Etat.choices, default=Etat.EN_ATTENTE)
     date_creation = models.DateField(auto_now_add=True)
     date_modification = models.DateField(auto_now=True)

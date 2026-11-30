@@ -3,7 +3,7 @@ from datetime import date
 from django.conf import settings
 from django.core.management import call_command
 from django.test import TestCase
-from app.models import Genre, Livre
+from catalogue.models import Genre, Livre
 from reservation.models import Reservation
 from users.models import Emprunteur
 

@@ -1,6 +1,6 @@
 from django.test import TestCase
 from django.urls import reverse
-from app.models import Livre, Genre
+from catalogue.models import Livre, Genre
 
 class CatalogueTest(TestCase):
     @classmethod

@@ -17,6 +17,6 @@ class Livre(models.Model):
         db_column="categorie_id",
     )
 
-
-
-
+    class Meta:
+        # Table historique : conserve les clés étrangères de réservation.
+        db_table = "app_livre"

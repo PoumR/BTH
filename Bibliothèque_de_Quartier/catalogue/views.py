@@ -1,6 +1,6 @@
 from django.db.models import Q
 from django.views.generic import DetailView, ListView
-from app.models import Genre, Livre
+from catalogue.models import Genre, Livre
 
 
 class AccueilView(ListView):

@@ -20,7 +20,7 @@ from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
-from app.models import Genre, Livre
+from catalogue.models import Genre, Livre
 from users.models import Emprunteur
 from reservation.models import Reservation
 

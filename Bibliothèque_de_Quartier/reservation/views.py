@@ -4,7 +4,7 @@ from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect
 from django.views import View
 from django.views.generic import ListView
-from app.models import Livre
+from catalogue.models import Livre
 from .models import Reservation
 
 
