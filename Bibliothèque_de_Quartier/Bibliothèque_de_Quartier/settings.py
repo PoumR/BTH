@@ -38,8 +38,8 @@ ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
 # Application definition
 
 INSTALLED_APPS = [
-    'app',
-    #'emprunteur',
+    'catalogue',
+    'users',
     'import_export',
     'reservation',
     'django.contrib.admin',
@@ -110,16 +110,16 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
-LOGIN_URL = "accounts/login"
-LOGIN_REDIRECT_URL = "users:liste_users"
-LOGOUT_REDIRECT_URL = "users:liste_users"
+LOGIN_URL = "users:connexion"
+LOGIN_REDIRECT_URL = "/"
+LOGOUT_REDIRECT_URL = "/"
 
 DEFAULT_PASSWORD = os.environ.get("DEFAULT_PASSWORD", "demo1234")
 
 # Internationalization
 # https://docs.djangoproject.com/en/6.1/topics/i18n/
 
-LANGUAGE_CODE = 'fr'
+LANGUAGE_CODE = 'fr-fr'
 
 TIME_ZONE = 'UTC'
 
@@ -131,11 +131,10 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
-STATIC_URL = 'static/'
+STATIC_URL = "/static/"
 
 STATICFILES_DIRS = [
-    os.path.join(BASE_DIR, STATIC_URL),
-    # BASE_DIR / STATIC_URL, 
+    BASE_DIR / "static",
 ]
 
 # STATIC_DIR = os.path.join(BASE_DIR, 'static')
@@ -143,6 +142,7 @@ STATICFILES_DIRS = [
 
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
+
 
 MAILERS = {
     'default': {

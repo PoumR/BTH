@@ -1,6 +1,6 @@
 from django.contrib import admin
-from .models.genre import Genre
-from .models.livre import Livre
+from .models import Genre
+from .models import Livre
 
 
 #Register your models here.
